@@ -18,4 +18,5 @@ const storage = new CloudinaryStorage({
 });
 
 const upload = multer({ storage });
+const destroy = multer({ storage });
 export  {upload};

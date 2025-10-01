@@ -5,10 +5,16 @@ import cors from "cors";
 import session = require("express-session");
 import passport from "passport";
 import { pool } from "./config/db";
+import path from "path";
+import signupRoute from "./routes/signup";
+import loginRoute from "./routes/login";
+import videoRoute from "./routes/video";
+
 
 dotenv.config();
 
 const app = express();
+app.use(cookieParser());
 app.use(cors({
   origin:  process.env.CLIENT_URL || "http://localhost:3000", 
   credentials: true,               
@@ -27,6 +33,9 @@ app.use(session({
 app.use(passport.initialize());
 app.use(passport.session());
 
+// Serve static HLS files
+app.use("/hls", express.static(path.join(__dirname, "public", "hls")));
+console.log("Serving HLS files from:", path.join(__dirname, "public", "hls"));
 
 passport.serializeUser((user: any, done) => {
   // store only the user ID in session
@@ -46,10 +55,10 @@ passport.deserializeUser(async (id: string, done) => {
 app.use(express.json());
 app.use(cookieParser());
 
-import signupRoute from "./routes/signup";
-import loginRoute from "./routes/login";
+app.use("/video", videoRoute);
 app.use("/signup", signupRoute);
 app.use("/login", loginRoute);
+
 app.get("/", (req, res) => {
   res.send("Server is alive!");
 });

@@ -4,9 +4,10 @@ import { Request, Response, NextFunction } from "express";
 import dotenv from "dotenv";
 import "express";
 
+
 declare module "express-serve-static-core" {
   interface Request {
-    user?: any; // or replace `any` with your decoded type
+    user?: any; 
   }
 }
 
@@ -40,10 +41,15 @@ export const setTokenCookie = (
 // Middleware to verify token
 export const verifyTokenWithSecret = (secret: string, tokenName: "accessToken" | "refreshToken") => {
   return (req: Request, res: Response, next: NextFunction) => {
-    let token = req.cookies?.[tokenName];
+    console.log(`Verifying ${tokenName}...`);
+
+    let token = req.cookies?.[tokenName];  
+
     if (!token && req.headers.authorization?.startsWith("Bearer ")) {
       token = req.headers.authorization.split(" ")[1];
     }
+
+    console.log(`${tokenName} from cookies/headers:`, token);
 
     if (!token) return res.status(401).json({ error: "No token provided" });
 
@@ -51,15 +57,15 @@ export const verifyTokenWithSecret = (secret: string, tokenName: "accessToken" |
       const decoded = jwt.verify(token, secret) as any;
       req.user = decoded;
 
-      // Optional: refresh cookie automatically
       setTokenCookie(res, tokenName, token);
-
+      console.log("Verified user:", req.user);
       next();
     } catch (err) {
       return res.status(401).json({ error: "Invalid or expired token" });
     }
   };
 };
+
 
 // Export ready-to-use middlewares
 export const verifyAccessToken = verifyTokenWithSecret(process.env.JWT_SECRET!, "accessToken");
